@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MELCRYPTO</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Grotesk:wght@300;400;500;600&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --purple: #8b2fc9;
+    --purple-bright: #bf5fff;
+    --purple-glow: #a855f7;
+    --cyan: #00fff7;
+    --white: #f5f0ff;
+    --bg: #05030a;
+    --glass: rgba(139,47,201,0.07);
+    --glass-border: rgba(191,95,255,0.2);
+  }
+
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+
+  body {
+    background:var(--bg); color:var(--white);
+    font-family:'Space Grotesk',sans-serif;
+    overflow-x:hidden; cursor:none;
+  }
+
+  .cursor {
+    position:fixed; width:10px; height:10px; border-radius:50%;
+    background:var(--purple-bright); pointer-events:none; z-index:9999;
+    transform:translate(-50%,-50%); mix-blend-mode:screen;
+    box-shadow:0 0 15px var(--purple-glow),0 0 35px var(--purple-glow);
+    transition:width .2s,height .2s;
+  }
+  .cursor-ring {
+    position:fixed; width:34px; height:34px; border-radius:50%;
+    border:1px solid rgba(191,95,255,.45); pointer-events:none; z-index:9998;
+    transform:translate(-50%,-50%); transition:width .3s,height .3s;
+  }
+
+  #particles { position:fixed; top:0; left:0; width:100%; height:100%; z-index:0; pointer-events:none; }
+
+  body::before {
+    content:''; position:fixed; inset:0;
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    pointer-events:none; z-index:1; opacity:.5;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    position:relative; min-height:100vh;
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+  }
+
+  .hero-bg {
+    position:absolute; inset:0; z-index:1; background:var(--bg);
+  }
+  .hero-bg::before {
+    content:''; position:absolute; inset:0;
+    background:
+      radial-gradient(ellipse 70% 55% at 50% 70%, rgba(100,20,180,0.38) 0%,transparent 65%),
+      radial-gradient(ellipse 40% 30% at 20% 30%, rgba(60,10,120,0.22) 0%,transparent 60%),
+      radial-gradient(ellipse 35% 25% at 80% 20%, rgba(0,200,200,0.06) 0%,transparent 55%);
+    animation:orbShift 12s ease-in-out infinite alternate;
+  }
+  @keyframes orbShift { 0%{transform:scale(1) rotate(0deg)} 100%{transform:scale(1.06) rotate(2deg)} }
+  .hero-bg::after {
+    content:''; position:absolute; inset:0;
+    background:
+      linear-gradient(160deg,rgba(120,40,220,0.12) 0%,transparent 40%),
+      linear-gradient(180deg,transparent 60%,var(--bg) 100%);
+  }
+
+  .hero-grid {
+    position:absolute; inset:0; z-index:2; pointer-events:none;
+    background-image:
+      linear-gradient(rgba(139,47,201,.06) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(139,47,201,.06) 1px,transparent 1px);
+    background-size:80px 80px;
+    mask-image:radial-gradient(ellipse 90% 90% at 50% 50%,black 20%,transparent 80%);
+    animation:gridDrift 20s linear infinite;
+  }
+  @keyframes gridDrift { 0%{background-position:0 0} 100%{background-position:80px 80px} }
+
+  .hero-scan {
+    position:absolute; inset:0; z-index:3; pointer-events:none;
+    background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,0.04) 3px,rgba(0,0,0,0.04) 4px);
+    animation:scanMove 10s linear infinite;
+  }
+  @keyframes scanMove { 0%{background-position:0 0} 100%{background-position:0 120px} }
+
+  .hero-content {
+    position:relative; z-index:10;
+    text-align:center; padding:2rem;
+    animation:heroReveal 1.2s cubic-bezier(.16,1,.3,1) both;
+  }
+  @keyframes heroReveal { from{opacity:0;transform:translateY(36px)} to{opacity:1;transform:none} }
+
+  .hero-eyebrow {
+    display:inline-flex; align-items:center; gap:.7rem;
+    margin-bottom:2rem;
+    animation:heroReveal 1.2s .08s cubic-bezier(.16,1,.3,1) both;
+  }
+  .eyebrow-line { width:36px; height:1px; background:linear-gradient(90deg,transparent,var(--purple-bright)); }
+  .eyebrow-line.right { background:linear-gradient(90deg,var(--purple-bright),transparent); }
+  .eyebrow-dot {
+    width:5px; height:5px; border-radius:50%;
+    background:var(--cyan); box-shadow:0 0 10px var(--cyan);
+    animation:dotPulse 2.5s infinite;
+  }
+  @keyframes dotPulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(.7)} }
+  .eyebrow-text { font-size:.62rem; letter-spacing:.3em; text-transform:uppercase; color:rgba(240,230,255,.4); }
+
+  /* TITLE — clean white */
+  .hero-title {
+    font-family:'Orbitron',monospace; font-weight:900;
+    font-size:clamp(3.2rem,11vw,8.5rem);
+    line-height:.9; letter-spacing:-.015em;
+    color:#ffffff;
+    text-shadow:0 0 60px rgba(191,95,255,.25),0 2px 0 rgba(0,0,0,.8);
+    animation:heroReveal 1.2s .18s cubic-bezier(.16,1,.3,1) both;
+    position:relative;
+  }
+  .hero-title::before,.hero-title::after {
+    content:attr(data-text); position:absolute; top:0; left:0; width:100%; color:#fff;
+  }
+  .hero-title::before { animation:glitch1 6s infinite; clip-path:polygon(0 0,100% 0,100% 30%,0 30%); }
+  .hero-title::after  { animation:glitch2 6s infinite; clip-path:polygon(0 70%,100% 70%,100% 100%,0 100%); }
+  @keyframes glitch1 { 0%,92%,100%{opacity:0;transform:none} 93%{opacity:.3;transform:translate(-3px,0) skewX(1deg)} 95%{opacity:0} }
+  @keyframes glitch2 { 0%,95%,100%{opacity:0;transform:none} 96%{opacity:.2;transform:translate(3px,0) skewX(-1deg)} 98%{opacity:0} }
+
+  /* Tagline — replaces the cringe stuff */
+  .hero-sub {
+    font-size:clamp(.8rem,2vw,1rem);
+    font-weight:300; letter-spacing:.25em;
+    color:rgba(240,230,255,.45);
+    margin:1.4rem 0 2.8rem;
+    animation:heroReveal 1.2s .3s cubic-bezier(.16,1,.3,1) both;
+  }
+
+  /* ── BUTTONS ── */
+  .hero-buttons {
+    display:flex; gap:.85rem; justify-content:center; flex-wrap:wrap;
+    animation:heroReveal 1.2s .42s cubic-bezier(.16,1,.3,1) both;
+  }
+
+  .btn {
+    position:relative; overflow:hidden;
+    display:inline-flex; align-items:center; gap:.5rem;
+    padding:.78rem 1.7rem; border-radius:7px;
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:600; font-size:.8rem; letter-spacing:.13em;
+    text-decoration:none; cursor:none;
+    transition:transform .22s,box-shadow .22s;
+  }
+  .btn::after {
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(135deg,rgba(255,255,255,.1) 0%,transparent 100%);
+    opacity:0; transition:opacity .2s;
+  }
+  .btn:hover::after { opacity:1; }
+  .btn:hover { transform:translateY(-3px); }
+  .btn svg { width:17px; height:17px; fill:currentColor; flex-shrink:0; }
+
+  .btn-tiktok {
+    background:rgba(18,6,38,.85);
+    border:1px solid rgba(191,95,255,.45); color:var(--white);
+    box-shadow:0 0 18px rgba(139,47,201,.25),inset 0 1px 0 rgba(255,255,255,.08);
+    backdrop-filter:blur(12px);
+  }
+  .btn-tiktok:hover { box-shadow:0 0 32px rgba(191,95,255,.5),0 8px 24px rgba(0,0,0,.5); }
+
+  .btn-youtube {
+    background:rgba(28,6,6,.85);
+    border:1px solid rgba(255,70,70,.35); color:var(--white);
+    box-shadow:0 0 18px rgba(220,40,40,.15),inset 0 1px 0 rgba(255,255,255,.08);
+    backdrop-filter:blur(12px);
+  }
+  .btn-youtube:hover { box-shadow:0 0 32px rgba(255,80,80,.45),0 8px 24px rgba(0,0,0,.5); }
+
+  .btn-twitter {
+    background:rgba(12,6,18,.85);
+    border:1px solid rgba(255,255,255,.12); color:var(--white);
+    box-shadow:0 0 18px rgba(255,255,255,.04),inset 0 1px 0 rgba(255,255,255,.06);
+    backdrop-filter:blur(12px);
+  }
+  .btn-twitter:hover { box-shadow:0 0 28px rgba(255,255,255,.12),0 8px 24px rgba(0,0,0,.5); }
+
+  /* Community — subtle row under buttons */
+  .community-row {
+    display:flex; align-items:center; justify-content:center; gap:1rem;
+    margin-top:2.2rem;
+    animation:heroReveal 1.2s .55s cubic-bezier(.16,1,.3,1) both;
+  }
+  .community-line { width:40px; height:1px; background:rgba(191,95,255,.2); }
+  .community-pill {
+    display:inline-flex; align-items:center; gap:.5rem;
+    padding:.38rem 1rem;
+    border:1px solid rgba(191,95,255,.18);
+    border-radius:999px;
+    background:rgba(100,20,180,.07);
+    backdrop-filter:blur(10px);
+    font-size:.65rem; letter-spacing:.2em; text-transform:uppercase;
+    color:rgba(240,230,255,.4);
+    cursor:default;
+  }
+  .community-dot {
+    width:5px; height:5px; border-radius:50%;
+    background:rgba(191,95,255,.5);
+    animation:dotPulse 3s infinite;
+  }
+
+  /* scroll indicator */
+  .scroll-indicator {
+    position:absolute; bottom:2.5rem; left:50%; transform:translateX(-50%);
+    z-index:10; display:flex; flex-direction:column; align-items:center; gap:.4rem;
+    font-size:.58rem; letter-spacing:.25em; color:rgba(240,230,255,.2); text-transform:uppercase;
+  }
+  .scroll-line {
+    width:1px; height:36px;
+    background:linear-gradient(180deg,var(--purple-bright),transparent);
+    animation:scrollPulse 2.2s ease-in-out infinite;
+  }
+  @keyframes scrollPulse { 0%,100%{height:18px;opacity:.2} 50%{height:38px;opacity:.6} }
+
+  /* ── DIVIDER ── */
+  .section-divider {
+    height:1px; position:relative;
+    background:linear-gradient(90deg,transparent,var(--purple),rgba(0,255,247,.4),var(--purple),transparent);
+    box-shadow:0 0 14px rgba(168,85,247,.35);
+  }
+
+
+
+  /* ── ABOUT ── */
+  .about-strip {
+    position:relative; z-index:2;
+    padding:5rem 2rem;
+    background:linear-gradient(180deg,#0b0516 0%,#080315 100%);
+    overflow:hidden;
+  }
+  .about-strip::before {
+    content:''; position:absolute; width:450px; height:450px; border-radius:50%;
+    background:radial-gradient(circle,rgba(139,47,201,.1) 0%,transparent 70%);
+    right:-120px; top:50%; transform:translateY(-50%); pointer-events:none;
+  }
+  .about-inner {
+    max-width:880px; margin:0 auto;
+    display:grid; grid-template-columns:1fr 1fr; gap:3rem; align-items:center;
+  }
+  @media(max-width:620px){ .about-inner{grid-template-columns:1fr} }
+
+  .about-text h2 {
+    font-family:'Orbitron',monospace; font-size:clamp(1.5rem,4vw,2.3rem); font-weight:900;
+    color:#fff; text-shadow:0 0 20px rgba(191,95,255,.18); margin-bottom:1rem;
+  }
+  .about-text p { color:rgba(240,230,255,.48); line-height:1.9; font-weight:300; margin-bottom:.9rem; font-size:.92rem; }
+
+  .terminal-card {
+    padding:1.2rem 1.5rem;
+    background:rgba(8,4,18,.85);
+    border:1px solid rgba(191,95,255,.15); border-radius:10px;
+    font-family:'Courier New',monospace; font-size:.74rem;
+    color:rgba(240,230,255,.5); backdrop-filter:blur(20px);
+  }
+  .t-header { display:flex; gap:.4rem; margin-bottom:.8rem; }
+  .t-dot { width:8px; height:8px; border-radius:50%; }
+  .t-dot:nth-child(1){background:#ff5f57} .t-dot:nth-child(2){background:#febc2e} .t-dot:nth-child(3){background:#28c840}
+  .t-line { margin:.22rem 0; }
+  .t-green { color:#14f195; } .t-purple { color:var(--purple-bright); } .t-dim { color:rgba(240,230,255,.25); }
+  .cursor-blink { animation:blink .9s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  /* ── FOOTER ── */
+  footer {
+    position:relative; z-index:2; padding:3rem 2rem; background:var(--bg);
+    text-align:center; border-top:1px solid rgba(139,47,201,.12);
+  }
+  .footer-logo {
+    font-family:'Orbitron',monospace; font-weight:900; font-size:1.6rem; letter-spacing:.08em;
+    color:#fff; filter:drop-shadow(0 0 16px rgba(168,85,247,.35)); margin-bottom:1.4rem;
+  }
+  .footer-links { display:flex; gap:1.5rem; justify-content:center; flex-wrap:wrap; margin-bottom:1.6rem; }
+  .footer-link {
+    color:rgba(240,230,255,.32); text-decoration:none;
+    font-size:.7rem; letter-spacing:.15em; text-transform:uppercase;
+    transition:color .2s,filter .2s;
+  }
+  .footer-link:hover { color:var(--purple-bright); filter:drop-shadow(0 0 7px var(--purple-glow)); }
+  .footer-bottom { font-size:.58rem; letter-spacing:.25em; text-transform:uppercase; color:rgba(240,230,255,.15); }
+
+  /* ── REVEAL ── */
+  .reveal { opacity:0; transform:translateY(28px); transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1); }
+  .reveal.visible { opacity:1; transform:none; }
+  .reveal-delay-1{transition-delay:.1s} .reveal-delay-2{transition-delay:.2s} .reveal-delay-3{transition-delay:.3s}
+
+  ::-webkit-scrollbar{width:3px} ::-webkit-scrollbar-track{background:var(--bg)} ::-webkit-scrollbar-thumb{background:var(--purple);border-radius:3px}
+
+  @media(max-width:460px){
+    .hero-buttons{flex-direction:column;align-items:center}
+    .btn{width:100%;max-width:270px;justify-content:center}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- ══ HERO ══ -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-scan"></div>
+
+  <div class="hero-content">
+
+    <div class="hero-eyebrow">
+      <div class="eyebrow-line"></div>
+      <div class="eyebrow-dot"></div>
+      <span class="eyebrow-text">melcrypto</span>
+      <div class="eyebrow-dot"></div>
+      <div class="eyebrow-line right"></div>
+    </div>
+
+    <h1 class="hero-title" data-text="MELCRYPTO">MELCRYPTO</h1>
+
+    <p class="hero-sub">Crypto. Markets. The stuff worth knowing.</p>
+
+    <div class="hero-buttons">
+      <a href="https://www.tiktok.com/@melcrypt0?_r=1&_t=ZP-96V1sYJwBv4" target="_blank" rel="noopener" class="btn btn-tiktok">
+        <svg viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.72a4.85 4.85 0 01-1.01-.03z"/></svg>
+        TikTok
+      </a>
+
+      <a href="https://youtube.com/@mel_crypto?si=PM5euEtHYDTkuyLY" target="_blank" rel="noopener" class="btn btn-youtube">
+        <svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+        YouTube
+      </a>
+
+      <a href="https://x.com/melcrypt0" target="_blank" rel="noopener" class="btn btn-twitter">
+        <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.737-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        X / Twitter
+      </a>
+    </div>
+
+    <!-- Private community — subtle, in-place -->
+    <div class="community-row">
+      <div class="community-line"></div>
+      <div class="community-pill">
+        <div class="community-dot"></div>
+        Private community — coming soon
+      </div>
+      <div class="community-line"></div>
+    </div>
+
+  </div>
+
+  <div class="scroll-indicator">
+    <div class="scroll-line"></div>
+    scroll
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+
+
+<!-- ══ ABOUT ══ -->
+<section class="about-strip">
+  <div class="about-inner">
+    <div class="about-text reveal">
+      <h2>WHAT I DO</h2>
+      <p>I cover crypto markets — specifically Solana, memecoins, and futures trading on NQ and ES. TikTok and YouTube are where I post.</p>
+      <p>The private community is where I'll be signalling the trades I take on NQ and ES live, deeper analysis on where Solana is heading, and real-time memecoin alerts.</p>
+    </div>
+    <div class="reveal reveal-delay-1">
+      <div class="terminal-card">
+        <div class="t-header">
+          <div class="t-dot"></div><div class="t-dot"></div><div class="t-dot"></div>
+        </div>
+        <div class="t-line t-dim">// melcrypto.terminal</div>
+        <div class="t-line t-green">▸ MARKETS: LIVE</div>
+        <div class="t-line t-purple">▸ NEW VIDEO: UPLOADING...</div>
+        <div class="t-line t-green">▸ COMMUNITY: BUILDING</div>
+        <div class="t-line t-dim">▸ FILTER: NONE</div>
+        <div class="t-line t-purple">▸ STATUS: ONLINE <span class="cursor-blink">_</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <div class="footer-logo">MELCRYPTO</div>
+  <div class="footer-links">
+    <a href="https://www.tiktok.com/@melcrypt0?_r=1&_t=ZP-96V1sYJwBv4" target="_blank" class="footer-link">TikTok</a>
+    <a href="https://youtube.com/@mel_crypto?si=PM5euEtHYDTkuyLY" target="_blank" class="footer-link">YouTube</a>
+    <a href="https://x.com/melcrypt0" target="_blank" class="footer-link">X</a>
+  </div>
+  <div class="footer-bottom">© 2025 MELCRYPTO — ALL RIGHTS RESERVED</div>
+</footer>
+
+<script>
+// CURSOR
+const cursor=document.getElementById('cursor'),ring=document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{ mx=e.clientX;my=e.clientY;cursor.style.left=mx+'px';cursor.style.top=my+'px'; });
+(function a(){ rx+=(mx-rx)*.1;ry+=(my-ry)*.1;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(a); })();
+document.querySelectorAll('a,button').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cursor.style.width='18px';cursor.style.height='18px';ring.style.width='48px';ring.style.height='48px';});
+  el.addEventListener('mouseleave',()=>{cursor.style.width='10px';cursor.style.height='10px';ring.style.width='34px';ring.style.height='34px';});
+});
+
+// PARTICLES
+const canvas=document.getElementById('particles'),ctx=canvas.getContext('2d');
+let W,H;
+function resize(){ W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight; }
+resize(); window.addEventListener('resize',resize);
+class P {
+  constructor(){ this.x=Math.random()*W;this.y=Math.random()*H;this.r=Math.random()*1.2+.2;this.vx=(Math.random()-.5)*.22;this.vy=(Math.random()-.5)*.22;this.a=Math.random()*.5+.08;this.c=Math.random()>.6?'168,85,247':Math.random()>.5?'0,255,247':'191,95,255';this.life=0;this.max=180+Math.random()*280; }
+  step(){ this.x+=this.vx;this.y+=this.vy;this.life++;if(this.x<0||this.x>W||this.y<0||this.y>H||this.life>this.max)Object.assign(this,new P()); }
+  draw(){ ctx.beginPath();ctx.arc(this.x,this.y,this.r,0,Math.PI*2);ctx.fillStyle=`rgba(${this.c},${this.a})`;ctx.shadowBlur=6;ctx.shadowColor=`rgba(${this.c},.7)`;ctx.fill();ctx.shadowBlur=0; }
+}
+const pts=Array.from({length:80},()=>new P());
+(function anim(){ ctx.clearRect(0,0,W,H);pts.forEach(p=>{p.step();p.draw();});pts.forEach((a,i)=>{for(let j=i+1;j<pts.length;j++){const b=pts[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<90){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.strokeStyle=`rgba(120,40,200,${.1*(1-d/90)})`;ctx.lineWidth=.4;ctx.stroke();}}});requestAnimationFrame(anim); })();
+
+// REVEAL
+const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+// subtle flicker
+setInterval(()=>{ if(Math.random()>.88){const el=document.querySelector('.hero-title');el.style.textShadow='0 0 80px rgba(191,95,255,.45),0 2px 0 rgba(0,0,0,.8)';setTimeout(()=>{el.style.textShadow='0 0 60px rgba(191,95,255,.25),0 2px 0 rgba(0,0,0,.8)';},70);} },2500);
+</script>
+</body>
+</html>
